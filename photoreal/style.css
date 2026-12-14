@@ -1,0 +1,225 @@
+:root{--bg:#050b0d;--ink:#dff3f2;--muted:#7fa3a6;--accent:#4fd1c5;--edge:rgba(120,220,215,.28);--glass:rgba(10,26,30,.55);--radius:18px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 800px at 50% -10%,#0b1d21 0%,var(--bg) 60%) no-repeat fixed,var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;display:flex;flex-direction:column;min-height:100vh;padding:clamp(14px,3vw,32px);gap:clamp(12px,2.5vw,24px)}
+header{text-align:center;padding:clamp(8px,2vw,20px) 0 0}
+h1{font-size:clamp(1.6rem,4.5vw,3rem);letter-spacing:-.02em;margin:0 0 .4em;font-weight:600;background:linear-gradient(180deg,#eafffb,#9adfd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+header small{display:block;color:var(--muted);font-size:clamp(.78rem,1.6vw,1rem);letter-spacing:.14em;text-transform:uppercase;margin-top:.2em}
+#tank{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
+#tank canvas#view{display:block;width:100%;max-width:1100px;height:auto;aspect-ratio:16/9;border-radius:var(--radius);background:linear-gradient(180deg,#04161a,#020a0c);border:1px solid var(--edge);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 22px 40px -20px rgba(0,0,0,.85),0 26px 60px -28px rgba(0,0,0,.9),0 0 0 1px rgba(79,209,197,.08),0 0 80px -40px rgba(79,209,197,.35);outline:none}
+#tank canvas#view:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 26px 60px -28px rgba(0,0,0,.9),0 0 0 3px rgba(79,209,197,.65),0 0 90px -30px rgba(79,209,197,.55)}
+#tank small{color:var(--muted);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:0 8px}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,2vw,16px);padding-bottom:env(safe-area-inset-bottom)}
+footer button{appearance:none;font:inherit;font-size:.9rem;font-weight:500;letter-spacing:.03em;color:var(--ink);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--edge);border-radius:999px;padding:.65em 1.3em;cursor:pointer;transition:border-color .2s,color .2s,box-shadow .2s,transform .12s;min-width:6.5rem;min-height:44px}
+footer button:hover{border-color:rgba(79,209,197,.65);color:#fff;box-shadow:0 0 0 1px rgba(79,209,197,.25),0 8px 24px -12px rgba(79,209,197,.5)}
+footer button:active{transform:translateY(1px)}
+footer button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#status{flex-basis:100%;text-align:center;color:var(--muted);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;margin:0}
+a{color:var(--accent);text-decoration:none;opacity:.85;border-bottom:1px solid transparent;transition:opacity .2s,border-color .2s}
+a:hover,a:focus-visible{opacity:1;border-bottom-color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:520px){
+body{padding:12px;gap:10px}
+#tank canvas#view{aspect-ratio:4/3;border-radius:14px}
+#tank small{font-size:.72rem;letter-spacing:.06em}
+footer{gap:8px;padding-top:4px}
+footer button{flex:1 1 0;min-width:0;font-size:.82rem;padding:.6em .5em;min-height:44px}
+#status{font-size:.7rem;letter-spacing:.1em}
+}
+@media (max-width:390px){
+footer button{font-size:.78rem}
+}
+@media (max-height:520px) and (orientation:landscape){
+#tank canvas#view{aspect-ratio:21/9;max-height:60vh}
+h1{font-size:1.4rem;margin-bottom:.2em}
+header small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+footer button:active{transform:none}
+}
+
+/* Final layout integration: keep controls in the first viewport. */
+header { padding-top: clamp(1.15rem, 3.6vh, 2.8rem); }
+header h1 { margin: 0 0 .55rem; }
+#tank { margin-top: 1.1rem; margin-bottom: .8rem; }
+#view { height: clamp(290px, 62vh, 590px); }
+#tank + ul, #tank ul { display:flex; justify-content:center; flex-wrap:wrap; gap:.35rem 1.3rem; padding:0 .4rem; list-style:none; }
+footer { margin: .85rem auto 1.2rem; }
+footer button { min-height: 44px; }
+@media (max-width:560px) { #view { height: clamp(270px, 43vh, 420px); } }
+
+/* === Glass view: isolated 16:9 stage, photo behind, canvas paint neutralized === */
+
+.glass-view {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: #04120e;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Every photo-stage.js layer + canvas live inside the same stage */
+.glass-view > img,
+.glass-view > picture,
+.glass-view > video,
+.glass-view > .photo-stage,
+.glass-view > .photo-stage__img,
+.glass-view > .stage-layer,
+.glass-view > canvas#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Photo composition: real color image, never clipped at desktop */
+.glass-view > img,
+.glass-view > picture,
+.glass-view > .photo-stage,
+.glass-view > .photo-stage__img {
+  z-index: 0;
+  object-fit: cover;
+  object-position: 50% 50%;
+  display: block;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* Kill old canvas paint, border and grain — canvas must be see-through */
+.glass-view > canvas#view,
+.glass-view canvas#view {
+  z-index: 1;
+  display: block;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  mix-blend-mode: normal;
+  opacity: 1;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: auto;
+}
+
+/* No grain / noise pseudo-element on the stage */
+.glass-view::before,
+.glass-view::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+
+/* Tank shell: no legend bleed, no border ring around the photo */
+#tank {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: visible;
+  background: transparent;
+}
+
+/* Legend sits outside the stage, plain */
+#tank .legend {
+  position: static;
+  margin: 12px auto 0;
+  padding: 0;
+  max-width: 1100px;
+  font: 400 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #9fb4ad;
+  letter-spacing: .01em;
+  background: transparent;
+  text-align: center;
+}
+
+/* Page shell fits 1440x960 with header + controls visible */
+body {
+  margin: 0;
+  padding: 24px 20px 32px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: #050d0b;
+  color: #e8f1ee;
+  font: 400 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+header {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 1100px;
+  text-align: center;
+}
+
+/* Restrained toolbar: compact, 44px targets */
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.toolbar button,
+.toolbar .btn,
+.toolbar [role="button"],
+.toolbar input[type="range"],
+.toolbar select {
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+
+.toolbar button,
+.toolbar .btn,
+.toolbar [role="button"] {
+  padding: 0 16px;
+  border: 1px solid rgba(120, 190, 170, .28);
+  border-radius: 10px;
+  background: rgba(18, 44, 38, .72);
+  color: #d8ece5;
+  font: 500 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+body > main{width: min(100%,1100px);max-width:1100px;flex:none;margin:0 auto;padding:0}
+#tank{width:100%;gap:0}
+#tank .glass-view{aspect-ratio:16/9;width:100%;max-height:min(65vh,618px);margin:0}
+#tank .glass-view > canvas#view{inset:0;position:absolute !important;width:100% !important;height:100% !important;max-width:none!important;max-height:none!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+#tank .glass-view > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tank .legend{display:flex;align-items:center;justify-content:center;gap:.25rem 1rem;width:100%;padding:.35rem 0;margin:.65rem auto .15rem}
+footer{width:100%;padding:0;margin:0}
+header{padding:0}
+header h1{margin-bottom:.25rem}
+header p.habitat{margin:.35rem auto}
+@media(max-width:560px){body{padding:18px 12px;gap:13px} #tank .glass-view{aspect-ratio:4/3} #tank .legend{margin:.55rem auto .1rem} footer .toolbar{padding:0} }
