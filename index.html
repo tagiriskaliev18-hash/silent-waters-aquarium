@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тихая вода</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script defer src="core.js"></script>
+<script defer src="scenery.js"></script>
+<script defer src="fish.js"></script>
+<script defer src="simulation.js"></script>
+<script defer src="visual.js"></script>
+</head>
+<body>
+<header>
+<h1>Тихая вода</h1>
+<p class="habitat">Среда обитания · пресный аквариум · 24 °C</p>
+</header>
+<main>
+<section id="tank" aria-label="Трёхмерный аквариум">
+<canvas id="view" aria-label="Сцена аквариума" role="img"></canvas>
+<ul class="legend" aria-label="Обитатели">
+<li><span class="dot a"></span>Неоновая тетра</li>
+<li><span class="dot b"></span>Апистограмма рамирези</li>
+<li><span class="dot c"></span>Коридорас</li>
+</ul>
+</section>
+</main>
+<footer>
+<div class="toolbar" role="toolbar" aria-label="Управление">
+<button id="feed-btn" type="button">Покормить</button>
+<button id="light-btn" type="button" aria-pressed="false">Свет</button>
+<button id="pause-btn" type="button" aria-pressed="false">Пауза</button>
+</div>
+<p id="status" aria-live="polite">Аквариум спокоен.</p>
+</footer>
+</body>
+</html>
